@@ -248,8 +248,8 @@ export default function CelestialCalculator() {
         
         {/* App Header */}
         <div className="text-center mb-6">
-          <h1 className="text-xl font-bold text-foreground mb-2">Sun True Bearing</h1>
-          <p className="text-sm text-muted-foreground">Celestial Navigation Calculator</p>
+          <h1 className="sailor-moon-title text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-500 to-blue-400 mb-2 tracking-wide drop-shadow-lg">Sailor Moon</h1>
+          <p className="text-sm text-purple-300 font-semibold tracking-wider">✨ Celestial Navigation Magic ✨</p>
         </div>
 
         {/* Celestial Object Selection */}
@@ -400,9 +400,9 @@ export default function CelestialCalculator() {
         <Button 
           onClick={handleCalculate}
           disabled={isCalculating}
-          className="w-full h-12 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold rounded-lg transition-all duration-200 active:scale-95 focus:ring-2 focus:ring-ring"
+          className="w-full h-12 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 hover:from-pink-400 hover:via-purple-400 hover:to-blue-400 text-white font-bold rounded-lg transition-all duration-300 active:scale-95 focus:ring-2 focus:ring-pink-400 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
           data-testid="button-calculate">
-          {isCalculating ? 'Calculating...' : '🧭 Calculate Bearing'}
+          {isCalculating ? '✨ Calculating Magic...' : '🌙 Cast Celestial Spell'}
         </Button>
 
         {/* Results Card */}
@@ -468,17 +468,17 @@ export default function CelestialCalculator() {
             variant="secondary"
             onClick={handleSaveToLogbook}
             disabled={!result}
-            className="h-11 font-semibold"
+            className="h-11 font-semibold bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-400/30 hover:from-purple-500/30 hover:to-pink-500/30 transition-all duration-200"
             data-testid="button-save-logbook">
-            📖 Save to Log
+            📜 Save Spell
           </Button>
           
           <Button 
             variant="secondary"
             onClick={() => setShowLogbook(true)}
-            className="h-11 font-semibold"
+            className="h-11 font-semibold bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-blue-400/30 hover:from-blue-500/30 hover:to-purple-500/30 transition-all duration-200"
             data-testid="button-view-logbook">
-            📚 View Log ({logbookEntries.length})
+            📚 Spell Book ({logbookEntries.length})
           </Button>
         </div>
 
@@ -488,38 +488,38 @@ export default function CelestialCalculator() {
             variant="outline"
             size="sm"
             onClick={handleUseCurrentLocation}
-            className="h-10 text-sm font-medium"
+            className="h-10 text-sm font-medium border-pink-400/40 hover:bg-pink-400/10 hover:border-pink-300 transition-all duration-200"
             data-testid="button-use-gps">
             <MapPin className="w-4 h-4 mr-1" />
-            GPS
+            🌍 GPS
           </Button>
           <Button 
             variant="outline"
             size="sm"
             onClick={handleUseCurrentTime}
-            className="h-10 text-sm font-medium"
+            className="h-10 text-sm font-medium border-purple-400/40 hover:bg-purple-400/10 hover:border-purple-300 transition-all duration-200"
             data-testid="button-use-current-time">
             <Clock className="w-4 h-4 mr-1" />
-            Now
+            ⏰ Now
           </Button>
           <Button 
             variant="outline"
             size="sm"
             onClick={handleClearAll}
-            className="h-10 text-sm font-medium"
+            className="h-10 text-sm font-medium border-blue-400/40 hover:bg-blue-400/10 hover:border-blue-300 transition-all duration-200"
             data-testid="button-clear-all">
             <Trash2 className="w-4 h-4 mr-1" />
-            Clear
+            ✨ Clear
           </Button>
         </div>
 
         {/* Offline Status Info */}
-        <Card className="mt-6">
+        <Card className="mt-6 bg-gradient-to-r from-purple-900/20 to-pink-900/20 border-purple-400/20">
           <CardContent className="p-3">
             <div className="text-center">
-              <div className="text-sm font-semibold text-muted-foreground mb-1">📡 Offline Capable</div>
-              <div className="text-xs text-muted-foreground">
-                All calculations performed locally. No internet required.
+              <div className="text-sm font-semibold text-purple-300 mb-1">✨ Magical Powers Offline ✨</div>
+              <div className="text-xs text-purple-200">
+                All celestial magic works without internet connection!
               </div>
             </div>
           </CardContent>
@@ -527,11 +527,11 @@ export default function CelestialCalculator() {
 
         {/* App Info Footer */}
         <div className="mt-8 text-center space-y-2">
-          <div className="text-xs text-muted-foreground">
-            Version 2.0 • Last Updated: {new Date().toLocaleDateString()}
+          <div className="text-xs text-purple-400">
+            Sailor Moon Magic v2.0 • Updated: {new Date().toLocaleDateString()}
           </div>
-          <div className="text-xs text-muted-foreground">
-            Cached for offline use • Ready for navigation
+          <div className="text-xs text-pink-400">
+            🌙 Ready for celestial adventures ✨ Powered by moonlight 🌙
           </div>
         </div>
       </div>
