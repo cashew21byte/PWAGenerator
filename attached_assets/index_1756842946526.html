@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sun True Bearing — v51</title>
+<style>
+
+#celestialObject {
+  background-color: #111; /* darker background */
+  color: #00ccff; /* ice blue font color */
+  padding: 10px;
+  font-size: 20px; /* bigger font */
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  height: 45px;
+  width: 70% !important; /* reduce width by 30% */
+  margin: 0 auto;
+  display: block;
+  text-align-last: center;
+}
+
+
+.top-row > .col:first-child,
+.top-row > .col:last-child {
+  flex: 0 0 calc(50% - 4px) !important;
+  max-width: calc(50% - 4px) !important;
+}
+.top-row > .col:first-child input,
+.top-row > .col:last-child input {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.top-row > .col {
+  flex: 0 0 calc(50% - 4px) !important;
+  max-width: calc(50% - 4px) !important;
+}
+.top-row > .col input {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.top-row input[type="time"],
+.top-row input[type="date"],
+.top-row input#utcTime,
+.top-row input#utcDate {
+  width: 160px !important;
+  max-width: 160px !important;
+  flex: 0 0 160px !important;
+}
+
+.top-row > div {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.top-row input[type="time"],
+.top-row input[type="date"],
+.top-row input#utcTime,
+.top-row input#utcDate {
+  flex: 0 0 calc(50% - 2px) !important;
+  width: calc(50% - 2px) !important;
+  max-width: calc(50% - 2px) !important;
+}
+
+.top-row {
+  gap: 2px !important;
+}
+.top-row input[type="time"],
+.top-row input[type="date"],
+.top-row input#utcTime,
+.top-row input#utcDate {
+  flex: 1 1 auto !important;
+  width: calc(50% - 1px) !important;
+  max-width: calc(50% - 1px) !important;
+}
+
+.top-row input[type="time"],
+.top-row input[type="date"],
+.top-row input#utcTime,
+.top-row input#utcDate {
+  flex: 1.6 1 0 !important; /* Grow 1.6x relative to base */
+}
+
+.top-row {
+  gap: 8px; /* adjust space between boxes */
+}
+.top-row input[type="time"],
+.top-row input[type="date"],
+.top-row input#utcTime,
+.top-row input#utcDate {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+.top-row input[type="time"],
+.top-row input[type="date"],
+.top-row input#utcTime,
+.top-row input#utcDate {
+  flex: 1 1 auto !important;
+  width: calc(50% - 6px) !important; /* Adjusted for gap */
+  max-width: calc(50% - 6px) !important;
+}
+
+.top-row input[type="date"],
+.top-row input#utcDate,
+.top-row input[placeholder*="UTC Date"],
+.top-row input[type="text"] {
+  width: 120px !important;
+  max-width: 120px !important;
+  flex: 0 0 auto !important;
+}
+
+#utcDateContainer input { width: 120px !important; max-width: 120px !important; flex: 0 0 auto !important; }
+
+#utcDateContainer { flex: 0 0 auto !important; width: 120px !important; max-width: 120px !important; }
+
+#variationInput { color: orange; font-weight: bold; }
+
+  :root{
+    --bg: #000000;
+    --label: #cfcfcf;
+    --input-ice: #aeeaff;
+    --box-bg: #070707;
+    --border: rgba(174,234,255,0.06);
+    --result-label: #e6e6e6;
+    --result-value: #6fd3ff;
+  }
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--label);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;overflow-x:hidden;}
+  .wrap{max-width:390px;margin:10px auto;padding:14px;box-sizing:border-box;}
+  h1{font-size:1.05rem;margin:0 0 12px 0;color:var(--label);text-align:center;font-weight:700;}
+  .top-row{display:flex;gap:10px;margin-bottom:10px;}
+  .col{flex:1;display:flex;flex-direction:column;align-items:stretch;}
+  .label{font-size:0.85rem;color:var(--label);margin-bottom:6px;font-weight:700;}
+  .input{height:44px;border-radius:12px;padding:8px 12px;background:var(--box-bg);border:1px solid var(--border);color:var(--input-ice);font-size:1.05rem;box-sizing:border-box;width:100%;min-width:0;}
+  .lat-row,.lon-row{display:flex;align-items:center;gap:8px;}
+  .lat-input,.lon-input{height:44px;border-radius:12px;padding:8px 12px;background:var(--box-bg);border:1px solid var(--border);color:var(--input-ice);font-size:1.05rem;box-sizing:border-box;width:auto;}
+  .short{width:120px;flex:0 0 120px;}
+  .dir{width:54px;height:44px;border-radius:12px;background:var(--box-bg);border:1px solid var(--border);color:var(--input-ice);font-weight:800;box-sizing:border-box;}
+  .parsed{flex:1;color:var(--label);font-style:italic;font-size:1.05rem;padding-left:6px;min-height:44px;display:flex;align-items:center;min-width:0;overflow:hidden;}
+  .three-col-row{display:flex;gap:8px;margin-top:10px;width:100%;box-sizing:border-box;}
+  .three-col-row .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;}
+  .compute{margin-top:14px;height:48px;border-radius:12px;background:linear-gradient(90deg,#007bff,#005fd6);border:none;color:#fff;font-weight:800;font-size:1.05rem;width:100%;box-sizing:border-box;}
+  .results-card{background:#0d0d0d;border-radius:12px;padding:12px 14px;margin-top:14px;}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;}
+  .result-label{color:var(--result-label);font-size:1.02rem;}
+  .result-value{color:var(--result-value);font-size:1.14rem;font-weight:700;}
+  .result-value.orange{color:#FFA500;}
+  small.hint{display:block;margin-top:8px;color:#7faec2;text-align:center;}
+  .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100;display:none;}
+  .picker-box{background:var(--box-bg);border-radius:12px;padding:10px;width:120px;max-height:260px;overflow-y:auto;border:1px solid var(--border);}
+  .picker-item{padding:8px;text-align:center;border-bottom:1px solid #222;cursor:pointer;color:var(--input-ice);}
+  .picker-item:hover{background:#121212;}
+  @media (max-width:420px){.wrap{padding:12px;max-width:100%;}}
+
+#celestialObject {
+    background-color: #333333;
+    color: #b0e0ff;
+    font-size: 1.1em;
+    padding: 5px;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    text-align-last: center;
+}
+#celestialObject option {
+    background-color: #333333;
+    color: #b0e0ff;
+}
+</style>
+<style>
+input, select, textarea, .input-box {
+    border: none !important;
+    outline: none !important;
+    border-radius: 8px;
+}
+</style>
+<style>
+input, select, textarea {
+    background-color: #111 !important;
+    color: #aee6f8 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 6px;
+    font-size: 1em;
+}
+select {
+    text-align-last: center;
+}
+</style>
+<style>
+.inputs-card {
+    background-color: #333; /* same as results tab */
+    padding: 16px;
+    border-radius: 10px;
+    margin: 16px 0;
+}
+/* Add extra spacing between UTC date and UTC time boxes */
+#utcDate, #utcTime {
+    margin-right: 12px;
+}
+</style>
+<style>
+/* Match Inputs card to Results card look */
+.inputs-card {
+  background: #0d0d0d !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  margin: 14px 0 !important;
+  box-shadow: none;
+}
+
+/* Add more spacing between UTC Time and UTC Date columns */
+.inputs-card .top-row {
+  display: flex;
+  gap: 16px !important; /* more space */
+}
+
+/* Make the two boxes a bit shorter and centered inside their columns */
+.inputs-card .top-row .col input#time,
+.inputs-card .top-row .col input#date {
+  width: 85% !important;   /* shorter width */
+  margin: 0 auto !important; /* centered */
+}
+
+/* Keep input height consistent */
+.inputs-card .top-row .col input#time,
+.inputs-card .top-row .col input#date {
+  height: 44px !important;
+  border-radius: 10px !important;
+}
+
+/* Ensure their background stays consistent with theme */
+.inputs-card .top-row .col input#time,
+.inputs-card .top-row .col input#date {
+  background: #222 !important;
+  color: var(--input-ice) !important;
+  border: 1px solid var(--border) !important;
+}
+</style>
+<style>
+/* Align UTC Time box with latitude/longitude boxes (left alignment) */
+.inputs-card .top-row .col:first-child input#time {
+  margin-left: 0 !important;
+}
+
+/* Align UTC Date box right edge with Var box right edge */
+.inputs-card .top-row .col:last-child input#date {
+  margin-right: 0 !important;
+}
+
+/* Match date/time background with other input boxes */
+.inputs-card .top-row .col input#time,
+.inputs-card .top-row .col input#date {
+  background: #2d2d2d !important; /* same as other inputs */
+  color: var(--input-ice) !important;
+  border: none !important;
+}
+</style>
+<style>
+/* Make inputs card same color as other boxes/backgrounds */
+.inputs-card { background:#0d0d0d !important; }
+
+/* Ensure top-row aligns like other rows */
+.inputs-card .top-row { 
+  display:flex;
+  gap:8px !important; /* match three-col-row */
+}
+.inputs-card .top-row .col {
+  flex:1 1 0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+}
+
+/* Normalize UTC Time/Date inputs to match other input boxes */
+.inputs-card .top-row input#time,
+.inputs-card .top-row input#date {
+  width:100% !important;
+  margin:0 !important;
+  height:44px !important;
+  border-radius:12px !important;
+  background: var(--box-bg) !important;
+  color: var(--input-ice) !important;
+  border: 1px solid var(--border) !important;
+  box-sizing:border-box;
+  -webkit-appearance:none;
+  appearance:none;
+  padding:8px 12px;
+}
+
+/* Left align Time with the main inputs edge */
+.inputs-card .top-row .col:first-child input#time { margin-left:0 !important; }
+
+/* Right edge of Date aligns with Var's right edge by filling its column fully */
+.inputs-card .top-row .col:last-child input#date { margin-right:0 !important; }
+</style>
+<style>
+/* Extend UTC Date box to align left edge with its label */
+.inputs-card .top-row .col:last-child {
+  align-items: flex-start !important;
+}
+.inputs-card .top-row .col:last-child input#date {
+  width: 100% !important;
+}
+</style>
+
+<style>
+#logbookPopup .popup-box {
+  background:#0d0d0d;
+  border-radius:14px;
+  width:90%;
+  max-width:340px;
+  min-height:480px;
+  padding:18px 16px;
+  font-size:1rem;
+  color:#aee6f8;
+}
+#logbookContent .header-date {
+  text-align:center;
+  font-size:1.15rem;
+  font-weight:700;
+  margin-bottom:6px;
+  color:#fff;
+}
+#logbookContent .header-coords {
+  text-align:center;
+  margin-bottom:12px;
+  color:#6fd3ff;
+}
+.log-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.log-label {
+  color:#aaa;
+  font-weight:600;
+}
+.log-value {
+  text-align:right;
+  color:#6fd3ff;
+  font-weight:700;
+}
+</style>
+
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sun Bearing">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+// Register service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+
+
+<style>
+/* LOGBOOK-ONLY TWEAKS (non-invasive) */
+#logbookPopup .popup-box {
+  background:#0d0d0d;
+  border-radius:16px;
+  width:88%;
+  max-width:320px;     /* narrower */
+  min-height:620px;    /* longer */
+  padding:20px 18px;
+  color:#aee6f8;
+}
+#logbookContent .header-date{
+  text-align:center;
+  font-size:1.25rem;
+  font-weight:800;
+  letter-spacing:0.2px;
+  margin-bottom:6px;
+  color:#ffffff;
+}
+#logbookContent .header-coords{
+  text-align:center;
+  font-size:1.25rem;    /* same as date/time */
+  font-weight:700;
+  color:#6fd3ff;
+  margin-bottom:14px;
+}
+#logbookContent .spacer{ height:8px; }
+#logbookContent .log-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06); /* subtle divider */
+}
+#logbookContent .log-label{
+  color:#bfbfbf;  /* gray labels as requested */
+  font-weight:700;
+  font-size:1.05rem;
+}
+#logbookContent .log-value{
+  text-align:right;
+  font-weight:800;
+  font-size:1.08rem;
+}
+/* Gray the specific label texts */
+#logbookContent .log-label.gray { color:#bfbfbf; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<h1>Sun True Bearing</h1>
+<div class="card inputs-card" style="background:#222;padding:12px;border-radius:10px;margin:12px 0;"><div class="row" style="margin-bottom: 10px;">
+<div class="col">
+<select id="celestialObject" style="width: 100%; text-align-last: center;">
+<option value="sun">🌞 Sun</option>
+<option value="moon">🌙 Moon</option>
+<option value="polaris">🌟 Polaris</option>
+<option value="sirius">🌟 Sirius</option>
+<option value="vega">🌟 Vega</option>
+<option value="capella">🌟 Capella</option>
+<option value="arcturus">🌟 Arcturus</option>
+<option value="rigel">🌟 Rigel</option>
+<option value="betelgeuse">🌟 Betelgeuse</option>
+<option value="altair">🌟 Altair</option>
+<option value="aldebaran">🌟 Aldebaran</option>
+<option value="canopus">🌟 Canopus</option>
+</select>
+</div>
+</div>
+<div class="top-row">
+<div class="col">
+<div class="label">UTC Time (HH:MM:SS)</div>
+<input aria-label="UTC time" class="input" id="time" inputmode="numeric" maxlength="8" placeholder="HHMMSS" type="text"/>
+</div>
+<div class="col">
+<div class="label">UTC Date</div>
+<input aria-label="UTC date" class="input" id="date" type="date"/>
+</div>
+</div>
+<div class="row"><div class="label">Latitude</div></div>
+<div class="lat-row">
+<input aria-label="latitude (DDMM.M)" class="lat-input short" id="lat" inputmode="decimal" placeholder="DDMM.M" type="text"/>
+<select aria-label="latitude hemisphere" class="dir" id="latDir"><option value="N">N</option><option value="S">S</option></select>
+<div class="parsed" id="latParsed"><span>—</span></div>
+</div>
+<div class="row"><div class="label">Longitude</div></div>
+<div class="lon-row">
+<input aria-label="longitude (DDDMM.M)" class="lon-input short" id="lon" inputmode="decimal" placeholder="DDDMM.M" type="text"/>
+<select aria-label="longitude hemisphere" class="dir" id="lonDir"><option value="E">E</option><option value="W">W</option></select>
+<div class="parsed" id="lonParsed"><span>—</span></div>
+</div>
+<div aria-label="GH D.Dev Var row" class="three-col-row">
+<div class="col">
+<div class="label">GH</div>
+<input class="input" id="ghInputBox" inputmode="decimal" placeholder="GH" step="0.1" type="number"/>
+</div>
+<div class="col">
+<div class="label">D.Dev</div>
+<input class="input" data-value="0" id="ddev" placeholder="Tap to pick" readonly="" type="text"/>
+</div>
+<div class="col">
+<div class="label">Var</div>
+<input class="input" data-value="0" id="var" placeholder="Tap to pick" readonly="" type="text"/>
+</div>
+</div>
+</div>
+
+<div style="display:flex; gap:8px; margin-top:14px;">
+  <button class="compute" id="compute" style="flex:1;">Compute</button>
+  <button class="compute" id="logbook" style="flex:1;">Logbook</button>
+</div>
+
+<div aria-label="Results" class="results-card" role="region">
+<div class="result-row"><div class="result-label">Gyro Bearing</div><div class="result-value" id="gyroBearing">—</div></div>
+<div class="result-row"><div class="result-label">True Bearing</div><div class="result-value" id="trueBearing">—</div></div>
+<div class="result-row"><div class="result-label">Gyro Error</div><div class="result-value" id="gyroError">—</div></div>
+<div class="result-row"><div class="result-label">Gyro Heading (Input)</div><div class="result-value" id="gyroHeadingInput">—</div></div>
+<div class="result-row"><div class="result-label">True Heading</div><div class="result-value" id="trueHeading">—</div></div>
+<div class="result-row"><div class="result-label">Magnetic Heading</div><div class="result-value" id="magneticHeading">—</div></div>
+<div class="result-row"><div class="result-label">Compass Error</div><div class="result-value" id="compassError">—</div></div>
+<div class="result-row"><div class="result-label">Variation (input)</div><div class="result-value" id="variationInput">—</div></div>
+<div class="result-row"><div class="result-label">Deviation</div><div class="result-value" id="deviation">—</div></div>
+</div>
+<small class="hint">Enter coords as DDMM.M / DDDMM.M. Time auto-formats as you type.</small>
+</div>
+<div aria-hidden="true" class="overlay" id="overlay">
+<div aria-label="Picker" class="picker-box" id="pickerBox" role="listbox"></div>
+</div>
+<script>
+/* helpers */
+function toRad(d){return d*Math.PI/180;}
+function toDeg(r){return r*180/Math.PI;}
+function fix360(x){return (x%360+360)%360;}
+
+// set default date
+(function setDefaultDate(){
+  try {
+    const d = new Date();
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth()+1).padStart(2,'0');
+    const dd = String(d.getUTCDate()).padStart(2,'0');
+    const dateEl = document.getElementById('date');
+    if (dateEl) dateEl.value = `${yyyy}-${mm}-${dd}`;
+  } catch(e){ console.error(e); }
+})();
+
+// time live-format (HH:MM:SS)
+const timeEl = document.getElementById('time');
+if (timeEl) {
+  timeEl.addEventListener('input', (e)=>{
+    const digits = (e.target.value.match(/\d/g)||[]).slice(0,6).join('');
+    let out = '';
+    if (digits.length <= 2) out = digits;
+    else if (digits.length <= 4) out = digits.slice(0,2) + ':' + digits.slice(2);
+    else out = digits.slice(0,2) + ':' + digits.slice(2,4) + ':' + digits.slice(4);
+    e.target.value = out;
+  });
+}
+
+// parse DDMM.M or DDDMM.M
+function parseDdmm(s, isLon=false){
+  if(!s) return {ok:false,msg:'empty'};
+  if(/^-/.test(s)) return {ok:false,msg:'minus'};
+  const ss = s.trim();
+  if (!/^[0-9]+(\.[0-9]*)?$/.test(ss)) return {ok:false,msg:'format'};
+  const v = parseFloat(ss);
+  const deg = Math.floor(v/100);
+  const minutes = v - deg*100;
+  if (minutes >= 60) return {ok:false,msg:'minutes'};
+  if (!isLon && deg > 90) return {ok:false,msg:'deg'};
+  if (isLon && deg > 180) return {ok:false,msg:'deg'};
+  return {ok:true, deg:deg, minutes:minutes, dec: deg + minutes/60};
+}
+
+// update parsed displays
+const latInput = document.getElementById('lat'), lonInput = document.getElementById('lon');
+const latDir = document.getElementById('latDir'), lonDir = document.getElementById('lonDir');
+function updateParsed(){
+  const latVal = latInput ? latInput.value.trim() : '';
+  const p = parseDdmm(latVal, false);
+  if (!p.ok) {
+    document.getElementById('latParsed').innerHTML = '<span>Invalid</span>';
+  } else {
+    const m = p.minutes.toFixed(1);
+    document.getElementById('latParsed').innerHTML = `<span>${Math.abs(p.deg)}° ${m}′ ${latDir.value}</span>`;
+  }
+
+  const lonVal = lonInput ? lonInput.value.trim() : '';
+  const q = parseDdmm(lonVal, true);
+  if (!q.ok) {
+    document.getElementById('lonParsed').innerHTML = '<span>Invalid</span>';
+  } else {
+    const m2 = q.minutes.toFixed(1);
+    document.getElementById('lonParsed').innerHTML = `<span>${Math.abs(q.deg)}° ${m2}′ ${lonDir.value}</span>`;
+  }
+}
+
+if (latInput) latInput.addEventListener('input', updateParsed);
+if (lonInput) lonInput.addEventListener('input', updateParsed);
+if (latDir) latDir.addEventListener('change', updateParsed);
+if (lonDir) lonDir.addEventListener('change', updateParsed);
+
+// solar functions
+function dateToJulian(date){
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth()+1;
+  const day = date.getUTCDate() + (date.getUTCHours() + date.getUTCMinutes()/60 + date.getUTCSeconds()/3600)/24;
+  let Y = year, M = month;
+  if (M <= 2){ Y -= 1; M += 12; }
+  const A = Math.floor(Y/100);
+  const B = 2 - A + Math.floor(A/4);
+  return Math.floor(365.25*(Y+4716)) + Math.floor(30.6001*(M+1)) + day + B - 1524.5;
+}
+function sunRaDec(jd){
+  const n = jd - 2451545.0;
+  const L = (280.460 + 0.9856474 * n) % 360;
+  const g = (357.528 + 0.9856003 * n) % 360;
+  const lambda = (L + 1.915 * Math.sin(toRad(g)) + 0.020 * Math.sin(toRad(2*g))) % 360;
+  const eps = 23.439 - 0.0000004 * n;
+  const lambdaRad = toRad(lambda);
+  const epsRad = toRad(eps);
+  const x = Math.cos(lambdaRad);
+  const y = Math.cos(epsRad) * Math.sin(lambdaRad);
+  const z = Math.sin(epsRad) * Math.sin(lambdaRad);
+  const r = Math.sqrt(1 - z*z);
+  let ra = Math.atan2(y,x); ra = toDeg(ra);
+  let dec = Math.atan2(z,r); dec = toDeg(dec);
+  ra = ((ra % 360) + 360) % 360 / 15.0;
+  return { raHours: ra, decDeg: dec };
+}
+function gmstFromJD(jd){
+  const T = (jd - 2451545.0)/36525.0;
+  let gmst = 280.46061837 + 360.98564736629*(jd - 2451545.0) + 0.000387933*T*T - (T*T*T)/38710000;
+  return (gmst % 360 + 360) % 360;
+}
+function sunAzimuthUTC(dateUTC, latDeg, lonDeg){
+  const jd = dateToJulian(dateUTC);
+  const sun = sunRaDec(jd);
+  const raDeg = sun.raHours * 15.0;
+  const decDeg = sun.decDeg;
+  const gmst = gmstFromJD(jd);
+  const lstDeg = fix360(gmst + lonDeg);
+  let H = fix360(lstDeg - raDeg);
+  if (H > 180) H -= 360;
+  const Hrad = toRad(H);
+  const latRad = toRad(latDeg);
+  const decRad = toRad(decDeg);
+  const sinAlt = Math.sin(latRad)*Math.sin(decRad) + Math.cos(latRad)*Math.cos(decRad)*Math.cos(Hrad);
+  const altRad = Math.asin(Math.max(-1,Math.min(1,sinAlt)));
+  const cosAlt = Math.cos(altRad);
+  const sinAz = -Math.cos(decRad) * Math.sin(Hrad) / cosAlt;
+  const cosAz = (Math.sin(decRad) - Math.sin(latRad) * Math.sin(altRad)) / (Math.cos(latRad) * cosAlt);
+  let az = toDeg(Math.atan2(sinAz, cosAz));
+  az = (az + 360) % 360;
+  return {azimuth: az, altitude: toDeg(altRad)};
+}
+
+// pickers
+const overlay = document.getElementById('overlay');
+const pickerBox = document.getElementById('pickerBox');
+let activePicker = null;
+
+
+function openPicker(type){
+  let values = [];
+  if (type==='ddev'){ 
+    for(let i=5;i>=1;i--) values.push(-i); 
+    values.push(0); 
+    for(let i=1;i<=5;i++) values.push(i); 
+  }
+  if (type==='var'){ 
+    for(let i=25;i>=1;i--) values.push(-i); 
+    values.push(0); 
+    for(let i=1;i<=25;i++) values.push(i); 
+  }
+  
+  pickerBox.innerHTML = values.map(v=>`<div class='picker-item' data-val='${v}'>${v}</div>`).join('');
+  overlay.style.display='flex'; 
+  overlay.setAttribute('aria-hidden','false'); 
+  activePicker=type;
+
+  // Auto-scroll to 0 on open, but show neighbors (-3..+3)
+  const zeroItem = pickerBox.querySelector("[data-val='0']");
+  if (zeroItem) {
+    let offset = zeroItem.offsetTop - pickerBox.clientHeight/2 + zeroItem.clientHeight/2;
+    offset -= zeroItem.clientHeight * 3; // shift up ~3 rows
+    if (offset < 0) offset = 0;
+    pickerBox.scrollTop = offset;
+  }
+
+  // If box is empty, default it to 0
+  if (type==='ddev') {
+    const ddevEl = document.getElementById('ddev');
+    if (!ddevEl.value) {
+      ddevEl.value = '0';
+      ddevEl.dataset.value = '0';
+    }
+  }
+  if (type==='var') {
+    const varEl = document.getElementById('var');
+    if (!varEl.value) {
+      varEl.value = '0';
+      varEl.dataset.value = '0';
+    }
+  }
+}
+
+
+document.getElementById('ddev').addEventListener('click',()=>openPicker('ddev'));
+document.getElementById('var').addEventListener('click',()=>openPicker('var'));
+overlay.addEventListener('click',(e)=>{ if(e.target===overlay){ overlay.style.display='none'; overlay.setAttribute('aria-hidden','true'); } });
+pickerBox.addEventListener('click',(e)=>{ if(e.target.classList.contains('picker-item')){ const val=parseInt(e.target.dataset.val,10); const displayVal = val<0? Math.abs(val)+' W' : val>0? val+' E' : '0'; if(activePicker==='ddev'){ document.getElementById('ddev').value = displayVal; document.getElementById('ddev').dataset.value = String(val);} else { document.getElementById('var').value = displayVal; document.getElementById('var').dataset.value = String(val);} overlay.style.display='none'; overlay.setAttribute('aria-hidden','true'); activePicker=null; } });
+
+// compute handler
+document.getElementById('compute').addEventListener('click', ()=>{
+  const dateStr = document.getElementById('date').value;
+  const timeStr = document.getElementById('time').value;
+  const latRaw = document.getElementById('lat').value.trim();
+  const lonRaw = document.getElementById('lon').value.trim();
+  const latH = document.getElementById('latDir').value;
+  const lonH = document.getElementById('lonDir').value;
+
+  if(!dateStr){ alert('Pick UTC date'); return; }
+
+  // parse time digits (pad to 6)
+  let digits = (timeStr.match(/\d/g)||[]).slice(0,6).join('');
+  if(digits.length<2){ alert('Enter UTC time'); return; }
+  digits = digits.padEnd(6,'0');
+  const hh = parseInt(digits.slice(0,2),10);
+  const mm = parseInt(digits.slice(2,4),10);
+  const ss = parseInt(digits.slice(4,6),10);
+  if(hh>23||mm>59||ss>59){ alert('Invalid UTC time'); return; }
+
+  // parse coords
+  const latParsed = parseDdmm(latRaw,false);
+  const lonParsed = parseDdmm(lonRaw,true);
+  if(!latParsed.ok){ alert('Latitude invalid: '+latParsed.msg); return; }
+  if(!lonParsed.ok){ alert('Longitude invalid: '+lonParsed.msg); return; }
+
+  const latSign = (latH==='S')?-1:1;
+  const lonSign = (lonH==='W')?-1:1;
+  const latDec = (latParsed.deg + latParsed.minutes/60)*latSign;
+  const lonDec = (lonParsed.deg + lonParsed.minutes/60)*lonSign;
+
+  const iso = `${dateStr}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}Z`;
+  const dt = new Date(iso);
+  if(isNaN(dt)){ alert('Bad date/time'); return; }
+
+  let tb;
+  const objSel = document.getElementById('celestialObject') ? document.getElementById('celestialObject').value : 'sun';
+  if (objSel === 'sun') { tb = sunAzimuthUTC(dt, latDec, lonDec).azimuth; }
+  else if (objSel === 'moon') { tb = moonAzimuth(dt, latDec, lonDec).azimuth; }
+  else if (window.starCoords && window.starCoords[objSel]) { const sd = window.starCoords[objSel]; tb = raDecToAzimuth(sd[0], sd[1], latDec, lonDec, dt); }
+  else { tb = sunAzimuthUTC(dt, latDec, lonDec).azimuth; }
+  document.getElementById('trueBearing').textContent = tb.toFixed(1).padStart(5,'0') + '°';
+
+  // Gyro Bearing (GB) rounding rule with .5 confirm
+  let gb;
+  let decimalPart = tb - Math.floor(tb);
+  if (Math.abs(decimalPart - 0.5) < 0.000001){
+    if (confirm(`TB is ${tb.toFixed(1)} — Use ${Math.floor(tb)}? (OK = Yes, Cancel = use ${Math.ceil(tb)})`)){
+      gb = Math.floor(tb);
+    } else {
+      gb = Math.ceil(tb);
+    }
+  } else {
+    gb = Math.round(tb);
+  }
+  document.getElementById('gyroBearing').textContent = gb.toFixed(1).padStart(5,'0') + '°';
+
+  // Gyro Error GE = GB - TB
+  let geDiff = gb - tb;
+  let geText;
+  if (Math.abs(geDiff) < 0.000001) geText = '0.0°';
+  else if (geDiff > 0) geText = Math.abs(geDiff).toFixed(1) + '° W';
+  else geText = Math.abs(geDiff).toFixed(1) + '° E';
+  document.getElementById('gyroError').textContent = geText;
+
+  // Gyro Heading (GH) - read from input ghInputBox, format and set results cell (orange)
+  const ghValRaw = document.getElementById('ghInputBox').value;
+  const ghNum = parseFloat(ghValRaw);
+  if (!isNaN(ghNum)){
+    const ghFormatted = ghNum.toFixed(1).padStart(5,'0') + '°';
+    const ghElem = document.getElementById('gyroHeadingInput');
+    ghElem.textContent = ghFormatted;
+    ghElem.classList.add('orange');
+  } else {
+    document.getElementById('gyroHeadingInput').textContent = '—';
+    document.getElementById('gyroHeadingInput').classList.remove('orange');
+  }
+
+  // Variation and Deviation placeholders preserved
+  document.getElementById('magneticHeading').textContent = '—';
+  document.getElementById('compassError').textContent = '—';
+  document.getElementById('variationInput').textContent = (('—' !== 0) ? (Math.abs('—').toFixed(1) + '° ' + (('—' > 0) ? 'E' : 'W')) : '0.0°');
+  document.getElementById('deviation').textContent = '—';
+
+  // Update True Heading using GH and GE
+  updateTrueHeading();
+
+  
+  // --- Variation: keep math numeric, display formatted XX.X° E/W ---
+  const varEl = document.getElementById('var');
+  const variationInputEl = document.getElementById('variationInput');
+  let varDatasetVal = 0;
+  if (varEl && typeof varEl.dataset.value !== 'undefined') {
+    varDatasetVal = parseInt(varEl.dataset.value, 10) || 0;
+    if (varDatasetVal === 0) {
+      variationInputEl.textContent = "0.0°";
+    } else {
+      variationInputEl.textContent = Math.abs(varDatasetVal).toFixed(1) + "° " + (varDatasetVal > 0 ? "E" : "W");
+    }
+  } else {
+    variationInputEl.textContent = "—";
+  }
+    
+  // Get True Heading (TH) numeric from results (must exist)
+  const trueHeadingEl = document.getElementById('trueHeading');
+  if (!trueHeadingEl) return;
+  const thText = trueHeadingEl.textContent.trim();
+  if (!thText || thText==='—') {
+    document.getElementById('magneticHeading').textContent = '—';
+    document.getElementById('compassError').textContent = '—';
+    document.getElementById('deviation').textContent = '—';
+  } else {
+    const thNum = parseFloat(thText.replace(/°/g,'').replace(/\s+/g,''));
+
+    // Target deviation from D.Dev picker (dataset.value contains integer -5..5)
+    const ddevEl = document.getElementById('ddev');
+    let targetDev = 0;
+    if (ddevEl && typeof ddevEl.dataset.value !== 'undefined') {
+      targetDev = parseInt(ddevEl.dataset.value, 10) || 0;
+    }
+
+    // Inversion rule: before combining, we invert V's sign
+    const originalVar = varDatasetVal; // e.g., -3 => W, +2 => E
+    // invertedVarSign: 'E' if original was 'W', 'W' if original was 'E', 0 if zero
+    let invVarSign = '0';
+    if (originalVar < 0) invVarSign = 'E';
+    else if (originalVar > 0) invVarSign = 'W';
+    const invVarMag = Math.abs(originalVar);
+
+    // Search for best integer Magnetic Heading MH (0..359) that makes Deviation within +/-0.5 of targetDev
+    let best = null;
+    for (let mh=0; mh<360; mh++){
+      // Compass Error CE = TH - MH (magnitude = abs(TH - MH))
+      const ceMag = Math.abs(thNum - mh);
+      let ceSign = null;
+      if (mh > thNum) ceSign = 'W';
+      else if (mh < thNum) ceSign = 'E';
+      else ceSign = '0';
+
+      // Combine CE and inverted V
+      let dMag = 0;
+      let dSign = '0';
+
+      if (ceSign === '0' && invVarSign === '0') {
+        dMag = 0; dSign = '0';
+      } else if (ceSign === '0') {
+        // D is just invVar
+        dMag = invVarMag; dSign = invVarSign === '0' ? '0' : invVarSign;
+      } else if (invVarSign === '0') {
+        dMag = ceMag; dSign = ceSign;
+      } else if (ceSign === invVarSign) {
+        // same sign -> add magnitudes, keep sign
+        dMag = ceMag + invVarMag;
+        dSign = ceSign;
+      } else {
+        // different signs -> subtract magnitudes, sign of larger magnitude
+        if (Math.abs(ceMag) > Math.abs(invVarMag)) { dMag = Math.abs(ceMag - invVarMag); dSign = ceSign; }
+        else if (Math.abs(invVarMag) > Math.abs(ceMag)) { dMag = Math.abs(invVarMag - ceMag); dSign = invVarSign; }
+        else { dMag = 0; dSign = '0'; }
+      }
+
+      // Signed deviation numeric: positive for E, negative for W
+      let dSigned = 0;
+      if (dSign === 'E') dSigned = dMag;
+      else if (dSign === 'W') dSigned = -dMag;
+      else dSigned = 0;
+
+      const err = Math.abs(dSigned - targetDev);
+
+      // choose best by minimal error, then by distance to TH, then smallest MH
+      const distToTH = Math.abs(thNum - mh);
+      if (best === null || err < best.err - 1e-9 || (Math.abs(err - best.err) < 1e-9 && distToTH < best.dist) || (Math.abs(err - best.err) < 1e-9 && Math.abs(distToTH - best.dist) < 1e-9 && mh < best.mh)) {
+        best = {mh, err, dMag, dSign, ceMag, ceSign, dist: distToTH, dSigned};
+      }
+    } // end loop mh
+
+    if (best !== null) {
+      // Populate magneticHeading, compassError, variationInput (already set), deviation
+      const mhVal = best.mh;
+      document.getElementById('magneticHeading').textContent = (mhVal.toFixed(1).padStart(5,'0')) + '°';
+      // Compass Error format XX.X° + sign (E/W) ; use ceMag with one decimal
+      const ceText = (best.ceMag.toFixed(1).padStart(4,'0')) + '° ' + (best.ceSign === '0' ? '' : best.ceSign);
+      document.getElementById('compassError').textContent = best.ceSign === '0' ? '0.0°' : ceText;
+      // variationInput already set above
+      if (best.dSign === '0') document.getElementById('deviation').textContent = '0.0°';
+      else document.getElementById('deviation').textContent = Math.abs(best.dMag).toFixed(1) + '° ' + best.dSign;
+    } else {
+      document.getElementById('magneticHeading').textContent = '—';
+      document.getElementById('compassError').textContent = '—';
+      document.getElementById('deviation').textContent = '—';
+    }
+  }
+
+});
+
+// initialize parsed display and enter key handlers
+updateParsed();
+['time','lat','lon','ghInputBox'].forEach(id=>{
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('keydown', (e)=>{ if (e.key==='Enter'){ e.preventDefault(); document.getElementById('compute').click(); } });
+});
+
+// updateTrueHeading function: computes TH = GH +/- GE based on E/W
+function updateTrueHeading(){
+  // get GH value: prefer input value if present, else results cell
+  let ghText = '';
+  const ghInput = document.getElementById('ghInputBox');
+  if (ghInput && ghInput.value.trim() !== '') ghText = ghInput.value.trim();
+  else {
+    const ghCell = document.getElementById('gyroHeadingInput');
+    if (ghCell) ghText = ghCell.textContent.trim().replace(/°/g,'');
+  }
+  if (!ghText) { document.getElementById('trueHeading').textContent = '—'; return; }
+  // GH numeric
+  const ghNum = parseFloat(ghText.toString().replace(/°/g,'').replace(/\s+/g,''));
+  // GE from result
+  const geCell = document.getElementById('gyroError');
+  if (!geCell) { document.getElementById('trueHeading').textContent = '—'; return; }
+  const geRaw = geCell.textContent.trim();
+  if (!geRaw || geRaw==='—') { document.getElementById('trueHeading').textContent = '—'; return; }
+  // parse GE numeric and sign
+  const geNum = parseFloat(geRaw.replace(/°/g,'').replace(/[^\d.-]/g,''));
+  let th = ghNum;
+  if (!isNaN(geNum)){
+    if (geRaw.includes('E')) th = ghNum + geNum;
+    else if (geRaw.includes('W')) th = ghNum - geNum;
+  }
+  if (isNaN(th)){ document.getElementById('trueHeading').textContent = '—'; return; }
+  if (th < 0) th += 360;
+  if (th >= 360) th -= 360;
+  document.getElementById('trueHeading').textContent = th.toFixed(1).padStart(5,'0') + '°';
+}
+
+// initialize pickers (close on esc)
+document.addEventListener('keydown', (e)=>{ if (e.key==='Escape'){ overlay.style.display='none'; overlay.setAttribute('aria-hidden','true'); activePicker=null; } });
+</script>
+<script>
+</script>
+<script>
+</script>
+<script>
+</script>
+<script>
+const starCoords = {
+    "polaris": [37.95456067, 89.26410897],
+    "sirius": [101.28715533, -16.71611586],
+    "vega": [279.23473479, 38.78368896],
+    "arcturus": [213.9153002, 19.1824092],
+    "capella": [79.17232794, 45.99799147],
+    "rigel": [78.63446707, -8.20163837],
+    "betelgeuse": [88.792939, 7.407064],
+    "altair": [297.6958273, 8.8683212],
+    "procyon": [114.8254935, 5.2249931],
+    "canopus": [95.9878778, -52.6957179]
+};
+
+function getGST(date) {
+    const JD = (date.getTime() / 86400000.0) + 2440587.5;
+    const T = (JD - 2451545.0) / 36525.0;
+    let GST = 280.46061837 + 360.98564736629 * (JD - 2451545) + 0.000387933 * T*T - (T*T*T)/38710000;
+    GST = ((GST % 360) + 360) % 360;
+    return GST;
+}
+
+function raDecToAzimuth(raDeg, decDeg, latDeg, lonDeg, date) {
+    const GST = getGST(date);
+    const LST = (GST + lonDeg + 360) % 360;
+    const HA = ((LST - raDeg) + 360) % 360;
+    const HAr = HA * Math.PI/180;
+    const latR = latDeg * Math.PI/180;
+    const decR = decDeg * Math.PI/180;
+    const sinAlt = Math.sin(decR)*Math.sin(latR) + Math.cos(decR)*Math.cos(latR)*Math.cos(HAr);
+    const alt = Math.asin(sinAlt);
+    const cosAz = (Math.sin(decR) - Math.sin(alt)*Math.sin(latR)) / (Math.cos(alt)*Math.cos(latR));
+    let az = Math.acos(cosAz) * 180/Math.PI;
+    if (Math.sin(HAr) > 0) {
+        az = 360 - az;
+    }
+    return az;
+}
+
+// Save original compute function
+const originalComputeResults = computeResults;
+
+// Basic placeholder moon azimuth: using Sun's azimuth + offset
+function moonAzimuth(lat, lon, date) {
+    return (originalSunAzimuth(lat, lon, date) + 12) % 360;
+}
+
+// Override computeResults
+computeResults = function() {
+    const obj = document.getElementById("celestialObject").value;
+    if (obj === "sun") {
+        originalComputeResults();
+        return;
+    }
+    const lat = parseFloat(document.getElementById("latitude").value);
+    const lon = parseFloat(document.getElementById("longitude").value);
+    const dateStr = document.getElementById("utcDate").value;
+    const timeStr = document.getElementById("utcTime").value;
+    if (!dateStr || !timeStr || isNaN(lat) || isNaN(lon)) {
+        alert("Please fill Latitude, Longitude, UTC Date, and UTC Time.");
+        return;
+    }
+    const date = new Date(dateStr + "T" + timeStr + "Z");
+    let azimuth;
+    if (obj === "moon") {
+        azimuth = moonAzimuth(lat, lon, date);
+    } else if (starCoords[obj]) {
+        const [ra, dec] = starCoords[obj];
+        azimuth = raDecToAzimuth(ra, dec, lat, lon, date);
+    } else {
+        originalComputeResults();
+        return;
+    }
+    document.getElementById("trueBearing").innerText = azimuth.toFixed(1) + "°";
+};
+</script>
+<script>
+const originalComputeResults_v88 = computeResults;
+
+computeResults = function() {
+    const obj = document.getElementById("celestialObject").value;
+    const lat = parseFloat(document.getElementById("latitude").value);
+    const lon = parseFloat(document.getElementById("longitude").value);
+    const dateStr = document.getElementById("utcDate").value;
+    const timeStr = document.getElementById("utcTime").value;
+    if (!dateStr || !timeStr || isNaN(lat) || isNaN(lon)) {
+        alert("Please fill Latitude, Longitude, UTC Date, and UTC Time.");
+        return;
+    }
+    const date = new Date(dateStr + "T" + timeStr + "Z");
+
+    let azimuthTB = null;
+
+    if (obj === "sun") {
+        // Just run the original function
+        originalComputeResults_v88();
+        return;
+    } else if (obj === "moon") {
+        azimuthTB = (originalSunAzimuth(lat, lon, date) + 12) % 360; // placeholder Moon
+    } else if (starCoords[obj]) {
+        const [ra, dec] = starCoords[obj];
+        azimuthTB = raDecToAzimuth(ra, dec, lat, lon, date);
+    }
+
+    if (azimuthTB !== null) {
+        // Call original function to set up everything
+        originalComputeResults_v88();
+        // Replace True Bearing with the selected object's azimuth
+        document.getElementById("trueBearing").innerText = azimuthTB.toFixed(1) + "°";
+
+        // Trigger GB, GE, TH, etc., recomputation if they depend on TB value
+        // We'll re-run only the dependent calculations without changing inputs
+        if (typeof updateResultsFromTB === "function") {
+            updateResultsFromTB(azimuthTB);
+        }
+    }
+};
+</script>
+<script>
+// RA/Dec for navigational stars (J2000), in hours and degrees
+const starCoords = {
+    "polaris": [2.530301028, 89.264109444],  // RA in hours, Dec in degrees
+    "sirius": [6.752477, -16.716116],
+    "vega": [18.615649, 38.78369],
+    "arcturus": [14.261021, 19.182409],
+    "capella": [5.278155, 45.997991],
+    "rigel": [5.242298, -8.20164],
+    "betelgeuse": [5.919529, 7.407064],
+    "altair": [19.846389, 8.868322],
+    "procyon": [7.655033, 5.225],
+    "canopus": [6.399192, -52.695661]
+};
+
+// Convert RA (h) / Dec (deg) to azimuth given lat/lon/date
+function raDecToAzimuth(raHours, decDeg, latDeg, lonDeg, date) {
+    const ra = raHours * 15 * Math.PI/180;
+    const dec = decDeg * Math.PI/180;
+    const lat = latDeg * Math.PI/180;
+    const lon = lonDeg;
+    const jd = (date/86400000) + 2440587.5;
+    const d = jd - 2451545.0;
+    const GMST = (18.697374558 + 24.06570982441908 * d) % 24;
+    const LST = ((GMST*15) + lon) % 360 * Math.PI/180;
+    const HA = LST - ra;
+    const x = Math.sin(HA);
+    const y = Math.cos(HA)*Math.sin(lat) - Math.tan(dec)*Math.cos(lat);
+    let az = Math.atan2(x, y)*180/Math.PI + 180;
+    if (az < 0) az += 360;
+    return az;
+}
+
+// Simplified Moon azimuth calculation
+function moonAzimuth(latDeg, lonDeg, date) {
+    const rad = Math.PI/180;
+    const d = (date - new Date(Date.UTC(2000,0,1,12)))/86400000;
+    const L = (218.316 + 13.176396*d) % 360;
+    const M = (134.963 + 13.064993*d) % 360;
+    const F = (93.272 + 13.229350*d) % 360;
+    const lon = L + 6.289 * Math.sin(M*rad);
+    const lat = 5.128 * Math.sin(F*rad);
+    const ra = Math.atan2(Math.sin(lon*rad)*Math.cos(23.439*rad) - Math.tan(lat*rad)*Math.sin(23.439*rad), Math.cos(lon*rad))/rad;
+    const dec = Math.asin(Math.sin(lat*rad)*Math.cos(23.439*rad) + Math.cos(lat*rad)*Math.sin(23.439*rad)*Math.sin(lon*rad))/rad;
+    return raDecToAzimuth(ra/15, dec, latDeg, lonDeg, date);
+}
+</script>
+<script>
+const originalComputeResults_v90 = computeResults;
+computeResults = function() {
+    const obj = document.getElementById("celestialObject").value;
+    const lat = parseFloat(document.getElementById("latitude").value);
+    const lon = parseFloat(document.getElementById("longitude").value);
+    const dateStr = document.getElementById("utcDate").value;
+    const timeStr = document.getElementById("utcTime").value;
+    if (!dateStr || !timeStr || isNaN(lat) || isNaN(lon)) {
+        alert("Please fill Latitude, Longitude, UTC Date, and UTC Time.");
+        return;
+    }
+    const date = new Date(dateStr + "T" + timeStr + "Z");
+    let azimuthTB = null;
+    if (obj === "sun") {
+        azimuthTB = originalSunAzimuth(lat, lon, date);
+    } else if (obj === "moon") {
+        azimuthTB = moonAzimuth(lat, lon, date);
+    } else if (starCoords[obj]) {
+        const [ra, dec] = starCoords[obj];
+        azimuthTB = raDecToAzimuth(ra, dec, lat, lon, date);
+    }
+    if (azimuthTB !== null) {
+        document.getElementById("trueBearing").innerText = azimuthTB.toFixed(1) + "°";
+        if (typeof updateResultsFromTB === "function") {
+            updateResultsFromTB(azimuthTB);
+        } else {
+            originalComputeResults_v90();
+        }
+    } else {
+        originalComputeResults_v90();
+    }
+};
+</script>
+<script>
+// --- Injected override so Moon/Stars feed the original pipeline ---
+window.selectedAzimuthOverride = null;
+
+// Keep a handle to the real Sun function
+if (typeof originalSunAzimuth === 'function' && !window._origSunAzimuthSaved) {
+  window._origSunAzimuthSaved = originalSunAzimuth;
+  originalSunAzimuth = function(lat, lon, date){
+    if (window.selectedAzimuthOverride !== null) {
+      return window.selectedAzimuthOverride;
+    }
+    return window._origSunAzimuthSaved(lat, lon, date);
+  };
+}
+
+// Replace computeResults to set override then call original pipeline
+if (typeof computeResults === 'function') {
+  const _origComputeResultsCall = computeResults;
+  computeResults = function(){
+    try{
+      const obj = document.getElementById("celestialObject") ? document.getElementById("celestialObject").value : "sun";
+      const lat = parseFloat(document.getElementById("latitude").value);
+      const lon = parseFloat(document.getElementById("longitude").value);
+      const dateStr = document.getElementById("utcDate").value;
+      const timeStr = document.getElementById("utcTime").value;
+      if (obj && !isNaN(lat) && !isNaN(lon) && dateStr && timeStr){
+        const date = new Date(dateStr + "T" + timeStr + "Z");
+        if (obj === "sun"){
+          window.selectedAzimuthOverride = null;
+        } else if (obj === "moon"){
+          window.selectedAzimuthOverride = moonAzimuth(lat, lon, date);
+        } else if (starCoords && starCoords[obj]){
+          const [ra, dec] = starCoords[obj];
+          window.selectedAzimuthOverride = raDecToAzimuth(ra, dec, lat, lon, date);
+        } else {
+          window.selectedAzimuthOverride = null;
+        }
+      } else {
+        window.selectedAzimuthOverride = null;
+      }
+    }catch(e){
+      window.selectedAzimuthOverride = null;
+      console.error(e);
+    }
+    // Now run the original pipeline; it will pull from originalSunAzimuth,
+    // which we intercept to return the selected object's azimuth if set.
+    const res = _origComputeResultsCall();
+    // Clear the override after use so subsequent runs with Sun behave as Sun
+    // (but keep override if the selection is still non-sun so repeats work).
+    const sel = document.getElementById("celestialObject") ? document.getElementById("celestialObject").value : "sun";
+    if (sel === "sun") {
+      window.selectedAzimuthOverride = null;
+    }
+    return res;
+  };
+}
+</script>
+<script>
+// --- Fixed star coordinates (J2000) in degrees ---
+window.starCoords = {
+  polaris: [37.954, 89.264],
+  sirius: [101.287, -16.716],
+  vega: [279.234, 38.783],
+  capella: [79.172, 45.998],
+  arcturus: [213.915, 19.182],
+  rigel: [78.634, -8.202],
+  betelgeuse: [88.792, 7.407],
+  altair: [297.695, 8.868],
+  aldebaran: [68.980, 16.509],
+  canopus: [95.987, -52.696]
+};
+
+// --- Approximate Moon RA/Dec (sufficient for bearing) ---
+function moonRaDec(date) {
+  // Low-precision algorithm adapted for offline use
+  const JD = (date.getTime() / 86400000.0) + 2440587.5;
+  const T = (JD - 2451545.0) / 36525.0;
+  const L0 = (218.3164477 + 481267.88123421*T - 0.0015786*T*T + T*T*T/538841 - T*T*T*T/65194000) % 360; // mean lon
+  const D  = (297.8501921 + 445267.1114034*T - 0.0018819*T*T + T*T*T/545868 - T*T*T*T/113065000) % 360; // mean elong
+  const M  = (357.5291092 + 35999.0502909*T - 0.0001536*T*T + T*T*T/24490000) % 360; // Sun mean anomaly
+  const Mp = (134.9633964 + 477198.8675055*T + 0.0087414*T*T + T*T*T/69699 - T*T*T*T/14712000) % 360; // Moon mean anomaly
+  const F  = (93.2720950 + 483202.0175233*T - 0.0036539*T*T - T*T*T/3526000 + T*T*T*T/863310000) % 360; // argument of latitude
+  const toRad = Math.PI/180;
+
+  // Principal terms (very truncated series)
+  const lon = L0 
+    + 6.289 * Math.sin(Mp*toRad)
+    + 1.274 * Math.sin((2*D - Mp)*toRad)
+    + 0.658 * Math.sin(2*D*toRad)
+    + 0.214 * Math.sin(2*Mp*toRad)
+    - 0.186 * Math.sin(M*toRad)
+    - 0.059 * Math.sin((2*D - 2*Mp)*toRad)
+    - 0.057 * Math.sin((2*D - M - Mp)*toRad)
+    + 0.053 * Math.sin((2*D + Mp)*toRad)
+    + 0.046 * Math.sin((2*D - M)*toRad)
+    + 0.041 * Math.sin((M - Mp)*toRad);
+  const lat = 5.128 * Math.sin(F*toRad)
+    + 0.280 * Math.sin((Mp + F)*toRad)
+    + 0.277 * Math.sin((Mp - F)*toRad)
+    + 0.173 * Math.sin((2*D - F)*toRad)
+    + 0.055 * Math.sin((2*D - Mp + F)*toRad)
+    + 0.046 * Math.sin((2*D - Mp - F)*toRad);
+
+  // Obliquity
+  const eps = 23.439291 - 0.0130042*T;
+  const lonR = lon*toRad, latR = lat*toRad, epsR = eps*toRad;
+
+  // Ecliptic to equatorial
+  const x = Math.cos(lonR)*Math.cos(latR);
+  const y = Math.sin(lonR)*Math.cos(latR)*Math.cos(epsR) - Math.sin(latR)*Math.sin(epsR);
+  const z = Math.sin(lonR)*Math.cos(latR)*Math.sin(epsR) + Math.sin(latR)*Math.cos(epsR);
+
+  let ra = Math.atan2(y, x) * 180/Math.PI; if (ra < 0) ra += 360;
+  let dec = Math.asin(z) * 180/Math.PI;
+
+  return { raDeg: ra, decDeg: dec };
+}
+
+function moonAzimuth(dateUTC, latDeg, lonDeg){
+  const jd = dateToJulian(dateUTC);
+  // Use gmstFromJD from existing code
+  const eq = moonRaDec(dateUTC);
+  const raDeg = eq.raDeg;
+  const decDeg = eq.decDeg;
+  const gmst = gmstFromJD(jd);
+  const lstDeg = fix360(gmst + lonDeg);
+  let H = fix360(lstDeg - raDeg);
+  if (H > 180) H -= 360;
+  const Hrad = H*Math.PI/180, latRad = latDeg*Math.PI/180, decRad = decDeg*Math.PI/180;
+  const sinAlt = Math.sin(latRad)*Math.sin(decRad) + Math.cos(latRad)*Math.cos(decRad)*Math.cos(Hrad);
+  const cosAz  = (Math.sin(decRad) - Math.sin(latRad)*sinAlt) / (Math.cos(latRad)*Math.sqrt(Math.max(0,1 - sinAlt*sinAlt)));
+  let az = Math.acos(Math.min(1, Math.max(-1, cosAz))) * 180/Math.PI;
+  if (Math.sin(Hrad) > 0) az = 360 - az;
+  return { azimuth: az };
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const utcDateInput = document.getElementById("utcDate");
+    const now = new Date();
+    const yyyy = now.getUTCFullYear();
+    const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(now.getUTCDate()).padStart(2, '0');
+    utcDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+    const utcTimeInput = document.getElementById("utcTime");
+    utcTimeInput.addEventListener("input", function(e) {
+        let v = e.target.value.replace(/[^0-9]/g, "").slice(0, 6);
+        if (v.length >= 5) e.target.value = v.replace(/(\d{2})(\d{2})(\d{2})/, "$1:$2:$3");
+        else if (v.length >= 3) e.target.value = v.replace(/(\d{2})(\d{2})/, "$1:$2:");
+        else if (v.length >= 1) e.target.value = v.replace(/(\d{2})/, "$1:");
+    });
+});
+</script>
+<div id="logbookPopup" class="overlay" style="display:none; z-index:200;">
+  <div class="popup-box">
+    <div id="logbookContent"></div>
+    <button onclick="closeLogbook()" style="margin-top:12px; width:100%; padding:8px; border:none; border-radius:8px; background:#333; color:#fff; font-weight:600;">Close</button>
+  </div>
+</div>
+
+
+<script>
+function closeLogbook(){
+  document.getElementById("logbookPopup").style.display="none";
+}
+
+document.getElementById("logbook").addEventListener("click", ()=>{
+  const dateVal = document.getElementById("date").value;
+  const timeVal = document.getElementById("time").value;
+  const dt = new Date(dateVal+"T"+timeVal+"Z");
+  const dateStr = dt.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).replace(",","");
+  
+  const latText = document.getElementById("latParsed").innerText;
+  const lonText = document.getElementById("lonParsed").innerText;
+  
+  const gh = document.getElementById("gyroHeadingInput").innerText;
+  const mh = document.getElementById("magneticHeading").innerText;
+  const tb = document.getElementById("trueBearing").innerText;
+  const gb = document.getElementById("gyroBearing").innerText;
+  
+  // Compute Mag. Compass Bearing
+  let mcBearing = "—";
+  const ghNum = parseFloat(gh) || NaN;
+  const mhNum = parseFloat(mh) || NaN;
+  const gbNum = parseFloat(gb) || NaN;
+  if(!isNaN(ghNum)&&!isNaN(mhNum)&&!isNaN(gbNum)){
+    const diff = mhNum - ghNum;
+    mcBearing = (gbNum + diff + 360) % 360;
+    mcBearing = mcBearing.toFixed(1).padStart(5,"0")+"°";
+  }
+
+  const objSel = document.getElementById("celestialObject");
+  const objText = objSel.options[objSel.selectedIndex].text;
+  
+  const ge = document.getElementById("gyroError").innerText;
+  const ce = document.getElementById("compassError").innerText;
+  const variation = document.getElementById("variationInput").innerText;
+  const deviation = document.getElementById("deviation").innerText;
+
+  // Build popup HTML
+  const html = `
+    <div style="font-weight:bold; font-size:1.1rem; color:#fff;">${dateStr}</div>
+    <div>${latText} , ${lonText}</div>
+    <div>Gyro Heading - ${gh}</div>
+    <div>Mag. Compass Heading - ${mh}</div>
+    <div>True Bearing - ${tb}</div>
+    <div>Mag. Compass Bearing - ${mcBearing}</div>
+    <div>${objText}</div>
+    <div>Gyro Error - ${ge.replace("° E","+").replace("° W","-")}</div>
+    <div>Magn. Compass Error - ${ce}</div>
+    <div>Variation - ${variation}</div>
+    <div>Deviation - ${deviation}</div>
+  `;
+
+  document.getElementById("logbookContent").innerHTML = html;
+  document.getElementById("logbookPopup").style.display="flex";
+});
+</script>
+
+
+<script>
+function closeLogbook(){
+  document.getElementById("logbookPopup").style.display="none";
+}
+
+document.getElementById("logbook").addEventListener("click", ()=>{
+  const dateVal = document.getElementById("date").value;
+  const timeVal = document.getElementById("time").value;
+  const dt = new Date(dateVal+"T"+timeVal+"Z");
+  const dateStr = dt.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).replace(",","");
+  
+  const latText = document.getElementById("latParsed").innerText;
+  const lonText = document.getElementById("lonParsed").innerText;
+  
+  const gh = document.getElementById("gyroHeadingInput").innerText;
+  const mh = document.getElementById("magneticHeading").innerText;
+  const tb = document.getElementById("trueBearing").innerText;
+  const gb = document.getElementById("gyroBearing").innerText;
+  
+  // Compute Mag. Compass Bearing
+  let mcBearing = "—";
+  const ghNum = parseFloat(gh) || NaN;
+  const mhNum = parseFloat(mh) || NaN;
+  const gbNum = parseFloat(gb) || NaN;
+  if(!isNaN(ghNum)&&!isNaN(mhNum)&&!isNaN(gbNum)){
+    const diff = mhNum - ghNum;
+    mcBearing = (gbNum + diff + 360) % 360;
+    mcBearing = mcBearing.toFixed(1).padStart(5,"0")+"°";
+  }
+
+  const objSel = document.getElementById("celestialObject");
+  const objText = objSel.options[objSel.selectedIndex].text;
+  
+  const ge = document.getElementById("gyroError").innerText;
+  const ce = document.getElementById("compassError").innerText;
+  const variation = document.getElementById("variationInput").innerText;
+  const deviation = document.getElementById("deviation").innerText;
+
+  // Build popup HTML
+  const html = `
+    <div class="header-date">${dateStr}</div>
+    <div class="header-coords">${latText} , ${lonText}</div>
+    <div class="spacer"></div>
+    <div class="log-row"><div class="log-label gray">Gyro Heading</div><div class="log-value">${gh}</div></div>
+    <div class="log-row"><div class="log-label gray">Mag. Compass Heading</div><div class="log-value">${mh}</div></div>
+    <div class="log-row"><div class="log-label gray">True Bearing</div><div class="log-value">${tb}</div></div>
+    <div class="log-row"><div class="log-label gray">Gyro Bearing</div><div class="log-value">${gb}</div></div>
+    <div class="log-row"><div class="log-label gray">Mag. Compass Bearing</div><div class="log-value">${mcBearing}</div></div>
+    <div class="log-row"><div class="log-label gray">Celestial Body</div><div class="log-value">${objText}</div></div>
+    <div class="log-row"><div class="log-label gray">Gyro Error</div><div class="log-value">${ge}</div></div>
+    <div class="log-row"><div class="log-label gray">Mag. Compass Error</div><div class="log-value">${ce}</div></div>
+    <div class="log-row"><div class="log-label gray">Variation</div><div class="log-value">${variation}</div></div>
+    <div class="log-row"><div class="log-label gray">Deviation</div><div class="log-value">${deviation}</div></div>
+  `;
+
+  document.getElementById("logbookContent").innerHTML = html;
+  document.getElementById("logbookPopup").style.display="flex";
+});
+</script>
+
+</body>
+</html>
