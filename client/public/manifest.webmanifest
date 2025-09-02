@@ -2,26 +2,42 @@
   "name": "Sailor Moon - Celestial Magic Navigation",
   "short_name": "Sailor Moon",
   "description": "Magical celestial navigation app inspired by Sailor Moon! Calculate bearings with retro digital art styling.",
-  "start_url": "./",
+  "start_url": "/",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
-  "orientation": "portrait",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#1a0d29",
   "theme_color": "#e879f9",
-  "scope": "./",
+  "scope": "/",
   "categories": ["navigation", "games", "entertainment", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23000'/%3E%3Ccircle cx='96' cy='96' r='48' fill='%23FFD700'/%3E%3Cpath d='M96 48 L104 64 L120 64 L108 76 L112 92 L96 84 L80 92 L84 76 L72 64 L88 64 Z' fill='%23FFF'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23e879f9'/%3E%3Ccircle cx='96' cy='96' r='60' fill='%23f472b6' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M96 56 L106 76 L128 76 L112 92 L118 114 L96 102 L74 114 L80 92 L64 76 L86 76 Z' fill='%23fff'/%3E%3Ctext x='96' y='160' text-anchor='middle' fill='%23fff' font-size='24' font-weight='bold'%3E🌙%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23000'/%3E%3Ccircle cx='256' cy='256' r='128' fill='%23FFD700'/%3E%3Cpath d='M256 128 L272 192 L336 192 L288 224 L304 288 L256 256 L208 288 L224 224 L176 192 L240 192 Z' fill='%23FFF'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23e879f9'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%23f472b6' stroke='%23fff' stroke-width='8'/%3E%3Cpath d='M256 136 L276 196 L336 196 L292 232 L312 292 L256 260 L200 292 L220 232 L176 196 L236 196 Z' fill='%23fff'/%3E%3Ctext x='256' y='420' text-anchor='middle' fill='%23fff' font-size='64' font-weight='bold'%3E🌙%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23e879f9' rx='20'/%3E%3Ccircle cx='90' cy='90' r='50' fill='%23f472b6' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M90 55 L98 70 L115 70 L102 80 L106 97 L90 87 L74 97 L78 80 L65 70 L82 70 Z' fill='%23fff'/%3E%3Ctext x='90' y='140' text-anchor='middle' fill='%23fff' font-size='20' font-weight='bold'%3E🌙%3C/text%3E%3C/svg%3E",
+      "sizes": "180x180",
+      "type": "image/svg+xml",
+      "purpose": "apple-touch-icon"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844'%3E%3Crect width='390' height='844' fill='%23120821'/%3E%3Ctext x='195' y='150' text-anchor='middle' fill='%23e879f9' font-size='32' font-weight='bold'%3ESailor Moon%3C/text%3E%3Ctext x='195' y='180' text-anchor='middle' fill='%23c084fc' font-size='14'%3ECelestial Magic Navigation%3C/text%3E%3Crect x='50' y='250' width='290' height='400' fill='%231f0d2e' rx='16' stroke='%23e879f9' stroke-width='1' opacity='0.8'/%3E%3C/svg%3E",
+      "sizes": "390x844",
+      "type": "image/svg+xml",
+      "form_factor": "narrow",
+      "label": "Sailor Moon App Home Screen"
     }
   ]
 }
